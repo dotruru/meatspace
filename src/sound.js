@@ -1,6 +1,7 @@
 // Real recordings (see sfx/SOURCES.md), cut together in assets/sfx.mp3. They follow each slice's real speed.
 import {AT} from './sfx.js';const R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];let buf=null,late=0,roll=0,last={};
-export const load=async c=>{if(!buf)buf=await c.decodeAudioData(await(await fetch('assets/sfx.mp3')).arrayBuffer());const d=buf.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.35)i++;late=i/buf.sampleRate-.05;if(Math.abs(late)>.04)late=0};
+let raw=null;export const preload=()=>raw||(raw=fetch('assets/sfx.mp3').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).catch(e=>{raw=null;throw e}));
+export const load=async c=>{if(!buf)buf=await c.decodeAudioData((await preload()).slice(0));const d=buf.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.35)i++;late=i/buf.sampleRate-.05;if(Math.abs(late)>.04)late=0};
 export function desk(c){const out=c.createGain();out.gain.value=1;const k=c.createDynamicsCompressor();k.threshold.value=-10;k.ratio.value=4;k.attack.value=.003;k.release.value=.14;const lim=c.createGain();lim.gain.value=1.15;out.connect(k).connect(lim).connect(c.destination);return{out,lim}}
 // one cut: name, time, volume, speed, and optionally only a piece of it (from, length)
 const hit=(c,o,n,t,g=1,v=1,from=0,len=0)=>{const[a,d]=AT[n],x=c.createBufferSource(),e=c.createGain(),L=len||d-from;x.buffer=buf;x.playbackRate.value=v;if(len){e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g,t+.006);e.gain.setValueAtTime(g,t+L/v-.012);e.gain.linearRampToValueAtTime(0,t+L/v)}else e.gain.value=g;x.connect(e).connect(o);x.start(t,a+late+from,L)};

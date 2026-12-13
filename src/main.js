@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {ORGANS} from './organs.js';import {AT} from './ids.js';import {next,tap,basket,total,alive,gone as soldShare,clear} from './shop.js';import {makeSlip} from './slip.js';import {money,text} from './money.js';import {feel} from './feel.js';import {desk,play,listener,load as loadSound} from './sound.js';import {makeOrgan,preload as organs} from './organ.js';
+import {ORGANS} from './organs.js';import {AT} from './ids.js';import {next,tap,basket,total,alive,gone as soldShare,clear} from './shop.js';import {makeSlip} from './slip.js';import {money,text} from './money.js';import {feel} from './feel.js';import {desk,play,listener,load as loadSound,preload} from './sound.js';import {makeOrgan,preload as organs} from './organ.js';
 import {CUTS,topY,outline,project,CAM,HEAD_PIN,BODY_PIN,N} from './body.js';
 const Q=new URLSearchParams(location.search),SMALL=Math.min(screen.width,screen.height)<700,KEYS=Object.keys(ORGANS),load=u=>new T.TextureLoader().loadAsync(u).then(t=>(t.colorSpace=T.SRGBColorSpace,t.anisotropy=16,t)),R=Math.PI/180;
 // angle of each slice in the photo, cap first; the chest and belly swing differently from the photo so every organ can be reached
@@ -68,7 +68,12 @@ const sell=tag=>()=>{const it=next(tag);tap(tag);holes();hint.classList.add('off
 function touch(h,x,y){const tag=KEYS[h.organ-1],it=next(tag);show(0);if(it===undefined){h.p.t=Math.abs(h.p.a)>.15?0:h.p.open||.6;return}if(it)one.tap(it.k,x,y,sell(tag));else{tap(tag);emit({t:clock,k:'s',i:Math.max(1,h.p.i),v:5});refresh()}}
 // the receipt printer lives in slip.js
 let was=[];const slip=makeSlip({shop:{basket,total,alive},emit:(k,v)=>emit({t:clock,k,v,i:1}),wake:()=>wake(),now:()=>Q.has('rec')?new Date(2026,11,13,12,0,0):new Date,shut:()=>{show(0);was=pieces.map(p=>p.t);all(false,.008)},body:y=>{el.style.transform=y?`translateY(${y.toFixed(1)}px)`:''},reopen:fresh=>{if(!fresh)pieces.forEach((p,i)=>{if(!p.fixed){p.next=was[i];p.wait=.001+i*.03}})},after:()=>{dirty=true;$('#print').focus({preventScroll:true})},reset:()=>{clear();refresh()}});
-const wake=()=>{if(!ac&&(window.AudioContext||window.webkitAudioContext)&&!Q.has('rec')){ac=new(window.AudioContext||window.webkitAudioContext)();board=desk(ac);loadSound(ac).catch(()=>{});organs()}ac&&ac.state!='running'&&ac.resume()};
+// iPhones mute web sound when the side switch is on silent, unless the page says it plays media (Safari 16.4 and later)
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+const wake=()=>{if(!ac&&(window.AudioContext||window.webkitAudioContext)&&!Q.has('rec')){ac=new(window.AudioContext||window.webkitAudioContext)();board=desk(ac);loadSound(ac).catch(()=>{});organs()}if(ac&&ac.state!='running')ac.resume().catch(()=>{})};
+// phones only allow sound once the finger lifts; a call or another app can also stop it, so every touch asks again
+if(!Q.has('rec')){for(const e of['pointerup','touchend','click'])addEventListener(e,()=>wake(),{capture:true,passive:true});preload().catch(()=>{})}
+
 btn.onclick=()=>{wake();on=!on;btn.textContent=on?'sound on':'sound off';btn.setAttribute('aria-pressed',on)};
 const toggleAll=()=>all(pieces.filter(p=>Math.abs(p.t)>.1).length<8);
 el.onpointerdown=e=>{if(down)return;asked=true;wake();const h=hit(e.clientX,e.clientY);moved=0;lastX=e.clientX;lastT=e.timeStamp;down={id:e.pointerId,h,touch:e.pointerType!='mouse',x:e.clientX,y:e.clientY};pulling=false;held=h&&!h.p.fixed?h.p:null;if(held){held.v=0;held.wait=0;held.t=held.a}el.setPointerCapture(e.pointerId);dirty=true};
