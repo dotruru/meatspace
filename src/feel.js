@@ -1,0 +1,4 @@
+// Vibration. Android phones use navigator.vibrate. iPhones have no such call, but flipping a hidden Safari switch gives one small tap.
+const P={o:10,s:12,c:[10,45,16],p:9,k:22,l:34,r:8,x:[16,22,60],u:8,y:[14,18,46],z:30},RANK={o:1,s:1,p:1,r:1,u:1,z:3,y:4,c:2,k:3,l:3,x:4};let sw=null,last=0,rank=0;
+const tap=()=>{if(!sw){if(!('switch'in HTMLInputElement.prototype)||!matchMedia('(hover:none)').matches)return;sw=document.createElement('label');sw.style.display='none';sw.ariaHidden='true';sw.innerHTML='<input type=checkbox switch tabindex=-1>';document.head.append(sw)}sw.click()};
+export function feel(e){const p=P[e.k];if(!p||!navigator.userActivation?.hasBeenActive)return;const t=performance.now(),r=RANK[e.k];if(t-last<(r<rank?90:r>rank?0:38))return;last=t;rank=r;if(navigator.vibrate)navigator.vibrate(e.k=='l'?Math.round(10+26*Math.min(1,e.v)):p);else{tap();if(e.k=='x'||e.k=='y'){setTimeout(tap,40);setTimeout(tap,95)}}}
