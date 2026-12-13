@@ -12,7 +12,7 @@ export async function receipt(items,survival,now=new Date){const[paper,wear]=awa
  t(34);t(37,{sign:'MEATSPACE'});t(20);mid('STORE MGR. A. I.');t(17.4);mid('THANK YOU FOR SELLING');mid('YOUR PARTS');t(10);pair(no,`${day}  ${hour}`);t(14);
  items.forEach((i,n)=>t(17.9,{q:String(CODES[n%15]),a:i.name.toUpperCase(),b:cash(i.price).replace('$',''),x:58}));t(7);
  pair('**** TOTAL',cash(total),38);pair('**** SURVIVAL',odds(survival),38);t(24,{rule:1});pair('REASON FOR SALE','AI',38);pair('REFUNDS','NONE',38);t(17.4);
- mid('YOUR CASHIER TODAY WAS');t(6);mid('ALSO AI');t(17.4);mid(verdict(survival));t(17.4);mid('A JOKE. SELLING ORGANS IS ILLEGAL.',17.4,.84);t(40);
+ mid('YOUR CASHIER TODAY WAS');t(6);mid('ALSO AI');t(17.4);mid(verdict(survival));t(17.4);pair('TWITTER','@ARUKANISM',38);pair('GITHUB','DOTRURU',38);t(17.4);mid('A JOKE. SELLING ORGANS IS ILLEGAL.',17.4,.84);t(40);
  const H=Math.ceil(L.reduce((a,l)=>a+l.h,0)),[c,g]=make(W*K,H*K);g.scale(K,K);g.imageSmoothingQuality='high';
  // paper: its top half and its bottom half, faded into each other
  {const s=W/paper.width,cut=Math.round(H*.6),f=30,[b,x]=make(W*K,H*K);x.scale(K,K);x.imageSmoothingQuality='high';x.drawImage(paper,0,H-paper.height*s,W,paper.height*s);x.globalCompositeOperation='destination-in';let q=x.createLinearGradient(0,cut-f,0,cut);q.addColorStop(0,'rgba(0,0,0,0)');q.addColorStop(1,'#000');x.fillStyle=q;x.fillRect(0,0,W,H);
